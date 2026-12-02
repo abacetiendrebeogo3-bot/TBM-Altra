@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBM Altra Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: outil de patron, calme, une seule chose à la fois
+   IDEA une assistante de bureau qui vous dit une phrase et vous tend un bouton
+   PICTURE la phrase elle-même, très grande, au centre de l'écran
+   COLOUR blanc, marine #133A6B, nuit #0B2A52, orange #F7931E pour le seul bouton principal
+   TYPE Source Sans 3
+   LAYOUT une colonne de 480px, phrase au centre, bouton en bas à portée du pouce */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1622);--page:light-dark(#e9ecf1,#070c14);--ink:light-dark(#1a1f2b,#e8edf4);--muted:light-dark(#6b7280,#9aa5b4);--line:light-dark(#e5e7eb,#243040);--surf:light-dark(#f3f5f8,#162131);--marine:light-dark(#133a6b,#8fb2e3);--nuit:light-dark(#0b2a52,#e3ecf8);--orange:#f7931e;--ok:light-dark(#1e8e3e,#5cc27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font:17px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.app{max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:520px){.app{box-shadow:0 0 0 1px var(--line)}}
+/* login */
+.login{display:flex;flex-direction:column;height:100%;overflow-y:auto}
+.hero{height:42%;min-height:220px;background:#0b2a52 center/cover no-repeat;position:relative;flex:none}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(11,42,82,.4)}
+.lg{padding:0 22px 28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.logo{width:150px;margin:-60px auto 6px;background:#fff;border-radius:16px;padding:10px;position:relative;z-index:1;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+.lg p{margin:0;text-align:center;color:var(--muted)}
+.btn{min-height:56px;border-radius:12px;border:1px solid var(--marine);background:transparent;color:var(--marine);font-weight:600;font-size:18px;padding:12px 16px;cursor:pointer;width:100%;text-align:center}
+.btn.main{background:var(--orange);border-color:var(--orange);color:#1a1205}
+.btn.link{border:0;min-height:44px;font-weight:400;color:var(--muted);font-size:16px}
+.btn:focus-visible,.ic:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn:active{transform:scale(.98)}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(247,147,30,.55)}50%{box-shadow:0 0 0 12px rgba(247,147,30,0)}}
+.small{font-size:14px;color:var(--muted);text-align:center}
+/* top bar */
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.top img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;border:1px solid var(--line)}
+.top .grow{flex:1}
+.ic{width:44px;height:44px;border:0;background:transparent;color:var(--marine);display:grid;place-items:center;border-radius:10px;cursor:pointer}
+/* one-sentence page */
+.stage{flex:1;display:flex;flex-direction:column;padding:8px 24px 28px;overflow-y:auto}
+.pg{flex:1;display:flex;flex-direction:column;animation:in .35s ease-out}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0}
+.kick{color:var(--marine);font-weight:600;font-size:16px}
+.big{font-size:clamp(28px,8vw,36px);line-height:1.15;font-weight:600;color:var(--nuit);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.big b{color:var(--marine)}
+.sub{font-size:18px;color:var(--muted);margin:0}
+.acts{display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--surf);border-radius:12px;padding:12px 14px;font-size:17px;border-left:3px solid var(--orange)}
+.done{width:72px;height:72px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--marine)}
+.list{display:flex;flex-direction:column;gap:10px}
+.list .btn{text-align:left}
+.list .btn small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.amount{font-size:clamp(44px,13vw,60px);font-weight:700;color:var(--nuit);line-height:1;white-space:nowrap}
+/* drawer and sheets */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:5;display:none}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:320px;background:var(--bg);z-index:6;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;padding:16px}
+.open .veil{display:block}.open .drawer{transform:none}
+.drawer h2{margin:6px 0 12px;font-size:20px;color:var(--nuit);font-weight:600}
+.drawer button.m{display:block;width:100%;text-align:left;padding:14px 8px;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;cursor:pointer}
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:7;display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet .body{flex:1;overflow-y:auto;padding:8px 18px 24px}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+.lst .v{font-weight:600;white-space:nowrap;text-align:right}
+.doc{border:1px solid var(--line);border-radius:6px;padding:18px;background:#fff;color:#1a1f2b;font-size:14px}
+.doc img{width:90px}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0}
+.doc th,.doc td{border-bottom:1px solid #e5e7eb;padding:6px 4px;text-align:left}
+.doc .n{text-align:right;white-space:nowrap}
+.doc .tot{font-size:17px;font-weight:700;color:#0b2a52}
+.cbody{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.bb{max-width:86%;padding:10px 14px;border-radius:16px;font-size:17px;animation:in .2s ease-out}
+.bb.a{background:var(--surf);align-self:flex-start;border-top-left-radius:4px}
+.bb.u{background:var(--marine);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+:root[data-theme=dark] .bb.u{background:#1d4a85}
+.typing{color:var(--muted);font-style:italic}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{border:1px solid var(--marine);background:none;color:var(--marine);border-radius:20px;padding:8px 14px;font-size:15px;cursor:pointer;min-height:40px}
+.cbar{flex:none;display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cbar input{flex:1;height:50px;border-radius:25px;border:1px solid var(--line);background:var(--surf);padding:0 18px;font-size:16px}
+.cbar button{width:50px;height:50px;border-radius:50%;border:0;background:var(--orange);color:#1a1205;display:grid;place-items:center;cursor:pointer;flex:none}
+.ov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.ov div{background:var(--surf);border-radius:12px;padding:14px}
+.ov b{display:block;font-size:clamp(20px,6vw,26px);color:var(--nuit);white-space:nowrap}
+.ov span{color:var(--muted);font-size:15px}
+.inp{height:56px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--surf);font-size:20px;width:100%}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pg{animation:none}.pulse{animation:none}.drawer{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="login">
+    <div class="hero" style="background-image:url('brand/chantier-2.jpg')"></div>
+    <div class="lg">
+      <img class="logo" src="brand/logo.png" alt="Logo TBM Altra Group">
+      <p style="font-size:20px;color:var(--nuit);font-weight:600">Votre bureau dans votre poche.</p>
+      <div style="flex:1"></div>
+      <button class="btn main pulse" id="goP">Entrer</button>
+      <button class="btn link" id="goC">Entrer comme commerciale</button>
+      <p class="small">Démonstration avec des clients et des montants fictifs.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ')+' F';
+const I={menu:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',check:'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+
+const relances=[
+ {nom:'Mme Kaboré',why:"n'a pas répondu au devis de <b>1 260 000 F</b> depuis 4 jours.",msg:"Bonjour Madame Kaboré, c'est TBM Altra Group. Avez-vous pu regarder le devis pour votre terrasse ? On peut passer revoir les détails avec vous."},
+ {nom:'M. Ouédraogo',why:"devait vous rappeler lundi pour la visite. Il n'a pas rappelé.",msg:"Bonjour Monsieur Ouédraogo, vous vouliez qu'on fixe la visite pour l'humidité de votre mur. Quel jour vous arrange cette semaine ?"},
+ {nom:'M. Sawadogo',why:"a envoyé des photos de son plafond hier soir. Personne n'a répondu.",msg:"Bonsoir Monsieur Sawadogo, merci pour les photos. On peut passer faire un diagnostic. Vous êtes disponible quel jour ?"},
+ {nom:'Mme Compaoré',why:"doit encore <b>180 000 F</b> de solde depuis 6 jours.",msg:"Bonjour Madame Compaoré, on espère que tout va bien avec votre sous-sol. On revient vers vous pour le solde de 180 000 F, par Orange Money ou Moov Money. Merci beaucoup."},
+ {nom:'Mme Traoré',why:"a fini ses travaux il y a 7 jours. Prenez de ses nouvelles.",msg:"Bonjour Madame Traoré, c'est TBM Altra Group. Une semaine après les travaux, tout va bien sur votre terrasse ?"}
+];
+const prest=[{n:'Étanchéité toiture',p:8500},{n:'Mur humide',p:6000},{n:'Étanchéité sous-sol',p:12000},{n:'Réfection plafond',p:5500}];
+let role='P',ri=0,dv={};
+const app=$('#app');
+
+function shell(){
+  app.innerHTML=`<header class="top"><img src="brand/logo.png" alt="TBM Altra Group"><div class="grow"></div><button class="ic" id="mn" aria-label="Menu">${I.menu}</button></header>
+  <main class="stage" id="st" aria-live="polite"></main>
+  <div class="veil" id="veil"></div>
+  <nav class="drawer" id="dr"><h2>Menu</h2>
+   <button class="m" data-g="home">Accueil</button><button class="m" data-g="conv">Conversations WhatsApp</button><button class="m" data-g="clients">Clients par étape</button><button class="m" data-g="chant">Chantiers</button><button class="m" data-g="out">Se déconnecter</button></nav>
+  <section class="sheet" id="sh"></section>`;
+  $('#mn').onclick=()=>app.classList.add('open');
+  $('#veil').onclick=()=>app.classList.remove('open');
+  $('#dr').onclick=e=>{const g=e.target.dataset.g;if(!g)return;app.classList.remove('open');go(g)};
+}
+/* one page = one sentence + buttons */
+function page(o){
+  const st=$('#st');
+  st.innerHTML=`<div class="pg"><div class="mid">${o.top||''}${o.kick?`<div class="kick">${o.kick}</div>`:''}<p class="big">${o.text}</p>${o.sub?`<p class="sub">${o.sub}</p>`:''}${o.extra||''}</div><div class="acts">${(o.btns||[]).map((b,i)=>`<button class="btn${b.main?' main pulse':b.link?' link':''}" data-i="${i}">${b.t}</button>`).join('')}</div></div>`;
+  st.querySelector('.acts').onclick=e=>{const b=e.target.closest('button');if(b)o.btns[+b.dataset.i].f()};
+  if(o.bind)o.bind(st);
+}
+const doneTop=`<div class="done">${I.check}</div>`;
+
+/* PATRON */
+let vu=false;
+function homeP(){
+  if(!vu){page({text:'Bonjour Patron.',sub:'Voulez-vous voir le bilan d\'hier ?',btns:[{t:'Voir le bilan',main:1,f:bilan1}]});return}
+  const n=relances.length-ri,b=[{t:'Parler à mon assistant',main:1,f:ask},{t:'Vue d\'ensemble de l\'entreprise',f:overview},{t:'Revoir le bilan',f:bilan1}];
+  if(n)b.push({t:`Reprendre les relances (${n})`,link:1,f:relance});
+  page({text:'Re-bonjour Patron.',sub:'Que voulez-vous faire ?',btns:b});
+}
+function overview(){
+  const r=[['3 920 000 F','encaissés ce mois'],['1 455 000 F','à recevoir'],['3','chantiers en cours'],['7','devis en attente']];
+  page({kick:'Vue d\'ensemble · novembre',text:'L\'entreprise va <b>bien</b>.',sub:'Plus de chantiers qu\'en octobre, mais trop de devis restent sans réponse.',
+    extra:`<div class="ov">${r.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`,
+    btns:[{t:'Que faire pour améliorer ?',main:1,f:()=>ask('Que dois-je faire pour améliorer l\'entreprise ?')},{t:'Retour à l\'accueil',link:1,f:home}]});
+}
+function ask(first){
+  const s=$('#sh');
+  s.innerHTML=`<header class="top"><button class="ic" id="bk" aria-label="Retour">${I.back}</button><div class="grow"><b style="font-size:19px;color:var(--nuit)">Votre assistant</b><br><span style="font-size:14px;color:var(--muted)">Il connaît vos clients, devis et chantiers</span></div></header>
+  <div class="cbody" id="cb"><div class="bb a">Bonjour Patron. Posez-moi votre question sur l'entreprise.</div><div class="sugg" id="sg">${['Un conseil pour cette semaine ?','Que faire pour améliorer l\'entreprise ?','Combien on a encaissé ce mois ?','Qui n\'a pas payé son solde ?','Combien de devis en attente ?','Quels chantiers sont en cours ?','La pub marche bien ?'].map(q=>`<button>${q}</button>`).join('')}</div></div>
+  <form class="cbar" id="cf"><input id="ci" placeholder="Écrivez votre question…" autocomplete="off" aria-label="Votre question"><button aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>`;
+  s.classList.add('on');
+  $('#bk').onclick=()=>{s.classList.remove('on');home()};
+  const cb=$('#cb');
+  const push=(cls,html)=>{const d=document.createElement('div');d.className='bb '+cls;d.innerHTML=html;cb.appendChild(d);d.scrollIntoView({block:'end'});return d};
+  const q=v=>{const sg=$('#sg');if(sg)sg.remove();push('u',esc(v));const t=push('a typing','En train d\'écrire…');setTimeout(()=>{t.classList.remove('typing');t.innerHTML=answer(v);t.scrollIntoView({block:'end'})},900)};
+  $('#sg').onclick=e=>{if(e.target.tagName==='BUTTON')q(e.target.textContent)};
+  $('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){$('#ci').value='';q(v)}};
+  if(typeof first==='string')setTimeout(()=>q(first),300);
+}
+function answer(v){
+  const t=v.toLowerCase();
+  if(/amélior|amelior|progress|avancer|grandir/.test(t))return '<b>3 actions pour décembre :</b><br>1. Relancer chaque devis au bout de 3 jours : 7 attendent, soit 4 300 000 F.<br>2. Demander un témoignage vidéo aux 4 clients satisfaits du mois, pour la pub.<br>3. Préparer une offre « contrôle avant la saison des pluies » pour vos 21 anciens clients.';
+  if(/conseil|semaine|faire aujourd|priorit/.test(t))return 'Cette semaine, appelez <b>Mme Kaboré</b> : son devis de 1 260 000 F est le plus gros en attente. Et récupérez le solde de Mme Compaoré avant vendredi.';
+  if(/encaiss|argent|gagn|chiffre/.test(t))return 'Ce mois : <b>3 920 000 F</b> encaissés. Il reste <b>1 455 000 F</b> à recevoir sur 4 chantiers.';
+  if(/pay|solde|doit|retard|dette/.test(t))return 'Deux clients : <b>Mme Compaoré</b> (180 000 F, 6 jours de retard) et <b>M. Bationo</b> (95 000 F, 3 jours).';
+  if(/devis/.test(t))return '<b>7 devis</b> attendent une réponse, pour 4 300 000 F. Trois ont plus de 3 jours : Mme Kaboré, M. Yaméogo, M. Zongo.';
+  if(/chantier/.test(t))return '<b>3 chantiers</b> en cours : Ouaga 2000 (fin le 6 déc.), Dassasgho, et Karpala terminé avec solde à recevoir.';
+  if(/pub|facebook|prospect|contact|marche/.test(t))return 'Oui. Ce mois, <b>64 personnes</b> ont écrit, dont 41 après la pub. 6 sont devenues des chantiers.';
+  if(/relan/.test(t))return `Il reste <b>${relances.length-ri} relances</b> à faire aujourd'hui.`;
+  if(/meilleur|client|recommand/.test(t))return '2 chantiers sur 6 ce mois viennent de recommandations. Les clients satisfaits commencent à ramener du monde.';
+  return 'Je réponds sur l\'argent encaissé, les soldes, les devis, les chantiers, les relances et la pub. Essayez par exemple : « Qui n\'a pas payé son solde ? »';
+}
+function bilan1(){page({kick:'Hier',text:'<b>7 personnes</b> ont écrit après la pub.',btns:[{t:'Suivant',main:1,f:bilan2}]})}
+function bilan2(){page({kick:'Hier',text:'<b>2 devis</b> envoyés et <b>1 chantier gagné</b>.',sub:'Acompte reçu : 400 000 F.',btns:[{t:'Suivant',main:1,f:bilan3}]})}
+function bilan3(){page({kick:'Ce mois',text:'<b>3 920 000 F</b> encaissés.',sub:'Il reste 1 455 000 F à encaisser.',btns:[{t:'Terminer le bilan',main:1,f:after}]})}
+function after(){vu=true;const n=relances.length-ri;page({top:doneTop,text:'Bilan terminé.',sub:n?`${n} clients attendent une relance aujourd'hui.`:'Toutes les relances sont faites.',btns:n?[{t:'Faire les relances',main:1,f:relance},{t:'Faire un devis',link:1,f:devis},{t:'Retour à l\'accueil',link:1,f:home}]:[{t:'Faire un devis',main:1,f:devis},{t:'Retour à l\'accueil',link:1,f:home}]})}
+
+/* RELANCES */
+function dots(){return `<div class="dots">${relances.map((_,i)=>`<i class="${i<ri?'on':''}"></i>`).join('')}</div>`}
+function relance(){
+  if(ri>=relances.length){page({top:doneTop,text:'Toutes les relances sont faites.',sub:'Bon travail. Les réponses arriveront sur WhatsApp.',btns:[{t:'Faire un devis',main:1,f:devis},{t:'Retour à l\'accueil',link:1,f:home}]});return}
+  const c=relances[ri];
+  page({top:dots(),kick:`Relance ${ri+1} sur ${relances.length}`,text:`<b>${c.nom}</b> ${c.why}`,
+    btns:[{t:'Préparer la relance',main:1,f:()=>preview(c)},{t:'Plus tard',link:1,f:()=>{ri++;relance()}}]});
+}
+function preview(c){
+  page({top:dots(),kick:'Message pour '+c.nom,text:'Voici le message qui sera envoyé :',extra:`<div class="msg" id="mm">${esc(c.msg)}</div>`,
+    btns:[{t:'Envoyer sur WhatsApp',main:1,f:()=>{const ta=$('#mm textarea');if(ta&&ta.value.trim())c.msg=ta.value.trim();sent(c)}},
+      {t:'Modifier le message',link:1,f:()=>{const m=$('#mm');if(!m.querySelector('textarea')){m.innerHTML=`<textarea aria-label="Message" style="width:100%;min-height:130px;border:0;background:transparent;font:inherit;color:inherit;resize:vertical">${esc(c.msg)}</textarea>`;m.querySelector('textarea').focus()}}},
+      {t:'Retour',link:1,f:relance}]});
+}
+function sent(c){
+  ri++;
+  page({top:doneTop,text:'Envoyé.',sub:`${c.nom} a reçu le message sur WhatsApp.`});
+  setTimeout(relance,1300);
+}
+
+/* DEVIS */
+function devis(){
+  dv={};
+  page({kick:'Devis',text:'Pour quel client ?',extra:`<div class="list">${[['M. Zongo','Tanghin, toiture'],['M. Sawadogo','Pissy, plafond'],['Mme Ilboudo','Saaba, nouveau contact']].map((c,i)=>`<button class="btn" data-c="${i}">${c[0]}<small>${c[1]}</small></button>`).join('')}</div>`,
+    bind:st=>{st.querySelector('.list').onclick=e=>{const b=e.target.closest('button');if(!b)return;dv.c=['M. Zongo','M. Sawadogo','Mme Ilboudo'][+b.dataset.c];devis2()}},btns:[{t:'Annuler',link:1,f:home}]});
+}
+function devis2(){
+  page({kick:'Devis pour '+dv.c,text:'Quel travail ?',extra:`<div class="list">${prest.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}<small>${F(p.p)} le m²</small></button>`).join('')}</div>`,
+    bind:st=>{st.querySelector('.list').onclick=e=>{const b=e.target.closest('button');if(!b)return;dv.p=prest[+b.dataset.p];devis3()}}});
+}
+function devis3(){
+  page({kick:'Devis pour '+dv.c,text:'Quelle surface ?',extra:`<div class="chips">${[20,45,80,120].map(n=>`<button class="btn" data-n="${n}">${n} m²</button>`).join('')}</div><input class="inp" id="sf" type="number" min="1" inputmode="numeric" placeholder="Autre surface en m²">`,
+    btns:[{t:'Valider',main:1,f:()=>{const v=+$('#sf').value;if(v>0){dv.s=v;devis4()}else $('#sf').focus()}}],
+    bind:st=>{st.querySelector('.chips').onclick=e=>{const n=e.target.dataset.n;if(n){dv.s=+n;devis4()}}}});
+}
+function devis4(){
+  dv.t=dv.p.p*dv.s;dv.a=Math.round(dv.t*.4/5000)*5000;
+  page({kick:`${dv.p.n} · ${dv.s} m²`,text:'Le devis est prêt.',extra:`<div class="amount">${F(dv.t)}</div><p class="sub">Acompte demandé : ${F(dv.a)}</p>`,
+    btns:[{t:'Envoyer à '+dv.c+' sur WhatsApp',main:1,f:()=>{page({top:doneTop,text:'Devis envoyé.',sub:'Sans réponse dans 3 jours, il reviendra dans vos relances.',btns:[{t:'Retour à l\'accueil',main:1,f:home}]})}},{t:'Voir le PDF',link:1,f:pdf}]});
+}
+function pdf(){sheet('Aperçu du devis',`<div class="doc"><img src="brand/logo.png" alt="TBM Altra Group"><p><b>TBM ALTRA GROUP</b><br>Bâtiment · Étanchéité · Rénovation<br>+226 74 51 09 78 · +226 60 47 74 03</p><p><b>Devis N° TBM-2026-019</b><br>Client : ${dv.c}</p><table><tr><th>Travail</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th></tr><tr><td>${dv.p.n}</td><td class="n">${dv.s} m²</td><td class="n">${F(dv.p.p)}</td><td class="n">${F(dv.t)}</td></tr></table><p class="tot">Total : ${F(dv.t)}</p><p>Acompte à la commande (40 %) : ${F(dv.a)}<br>Solde à la fin des travaux.</p><p style="color:#6b7280">Construisons ensemble un Burkina Faso plus solide !</p></div>`)}
+
+/* COMMERCIALE */
+function homeC(){const n=relances.length-ri;page({text:'Bonjour Mariam.',sub:n?`Vous avez ${n} relances à faire aujourd'hui.`:'Toutes vos relances sont faites.',btns:n?[{t:'Commencer',main:1,f:relance},{t:'Faire un devis',link:1,f:devis}]:[{t:'Faire un devis',main:1,f:devis}]})}
+
+function home(){role==='P'?homeP():homeC()}
+function sheet(title,body){const s=$('#sh');s.innerHTML=`<header class="top"><button class="ic" id="bk" aria-label="Retour">${I.back}</button><div class="grow"><b style="font-size:19px;color:var(--nuit)">${title}</b></div></header><div class="body">${body}</div>`;s.classList.add('on');$('#bk').onclick=()=>s.classList.remove('on');return s}
+function go(g){
+  if(g==='home')return home();
+  if(g==='out')return location.reload();
+  if(g==='conv'){const cv=[['M. Sawadogo','Voilà le plafond (photo)','21:04'],['M. Nikiéma','Vous faites aussi les fosses septiques ?','10:12'],['Mme Kaboré','Merci, je regarde le devis','vendredi'],['M. Ouédraogo','Je vous rappelle demain','lundi']];sheet('Conversations',`<ul class="lst">${cv.map(c=>`<li><span><b>${c[0]}</b><br><span style="color:var(--muted)">${c[1]}</span></span><span style="color:var(--muted);white-space:nowrap">${c[2]}</span></li>`).join('')}</ul>`);return}
+  if(g==='clients'){const e=[['Nouveaux contacts',9],['Visite à faire',4],['Devis envoyés',7],['Chantiers en cours',3],['Solde à encaisser',4],['Sous garantie',21]];sheet('Clients par étape',`<ul class="lst">${e.map(x=>`<li><span>${x[0]}</span><span class="v">${x[1]}</span></li>`).join('')}</ul>`);return}
+  if(g==='chant'){sheet('Chantiers',`<ul class="lst"><li><span><b>Villa Ouaga 2000</b><br><span style="color:var(--muted)">Étanchéité terrasse</span></span><span class="v">En cours</span></li><li><span><b>Sous-sol Karpala</b><br><span style="color:var(--muted)">Solde 180 000 F à recevoir</span></span><span class="v">Terminé</span></li><li><span><b>Toiture Dassasgho</b><br><span style="color:var(--muted)">Payé à 60 %</span></span><span class="v">En cours</span></li></ul><img src="brand/chantier-3.jpg" alt="Sous-sol de Karpala avant travaux" style="width:100%;border-radius:12px;margin-top:14px"><p class="small">Karpala, avant les travaux</p>`)}
+}
+function start(r){role=r;ri=0;shell();home()}
+$('#goP').onclick=()=>start('P');
+$('#goC').onclick=()=>start('C');
+}
+</script>
+</body>
+</html>
